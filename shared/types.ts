@@ -6,7 +6,7 @@ export type Contact = Record<(typeof CONTACT_FIELDS)[number], string>
 
 /** Free-text columns on a record. */
 export const TEXT_FIELDS = [
-  'company_name', 'job_role', 'location', 'jd_url', 'company_website', 'linkedin_url',
+  'company_name', 'job_role', 'experience', 'location', 'jd_url', 'company_website', 'linkedin_url',
   'expected_ctc', 'source', 'job_description', 'other_links', 'raw_text', 'notes', 'follow_up_date',
 ] as const
 /** Checkbox columns on a record. */

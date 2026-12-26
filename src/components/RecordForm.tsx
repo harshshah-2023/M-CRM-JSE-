@@ -40,6 +40,7 @@ export function BasicFields({ form, onChange, companyRef, companyMissing, classN
     <div className={cn('grid grid-cols-2 gap-x-3 gap-y-2', className)}>
       <TextInput {...p} name="company_name" label="Company name" required inputRef={companyRef} invalid={companyMissing} />
       <TextInput {...p} name="job_role" label="Job role / designation" />
+      <TextInput {...p} name="experience" label="Experience required" placeholder="3-5 years" />
       <TextInput {...p} name="location" label="Location" />
       <TextInput {...p} name="expected_ctc" label="Expected CTC" />
       <TextInput {...p} name="jd_url" label="Job description URL" />

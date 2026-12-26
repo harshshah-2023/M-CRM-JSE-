@@ -33,7 +33,7 @@ export const addLinks = (current: string, urls: string[]) => {
 }
 
 const FILLABLE = [
-  ['company_name', 'company'], ['job_role', 'role'], ['location', 'location'], ['expected_ctc', 'expected CTC'],
+  ['company_name', 'company'], ['job_role', 'role'], ['experience', 'experience'], ['location', 'location'], ['expected_ctc', 'expected CTC'],
   ['source', 'source'], ['jd_url', 'JD link'], ['linkedin_url', 'LinkedIn job link'], ['company_website', 'website'],
   ['job_description', 'job description'],
 ] as const

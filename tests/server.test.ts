@@ -109,3 +109,20 @@ test('bad input and foreign origins are refused', () => run(':memory:', async (c
   })
   assert.equal(status, 403)
 }))
+
+test('a database from before the experience field is upgraded without losing records', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'minicrm-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'old.db')
+  const store = openStore(file)
+  store.createRecord({ company_name: 'Old', applied: true })
+  store.close()
+  const db = new DatabaseSync(file)
+  db.exec('ALTER TABLE records DROP COLUMN experience; PRAGMA user_version = 1')
+  db.close()
+  await run(file, async (call) => {
+    const [old] = (await call('GET', '/records')).data
+    assert.deepEqual([old.company_name, old.applied, old.experience], ['Old', true, ''])
+    assert.equal((await call('PATCH', `/records/${old.id}`, { experience: '3-5 years' })).data.experience, '3-5 years')
+  })
+})

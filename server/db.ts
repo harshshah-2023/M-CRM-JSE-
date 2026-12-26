@@ -121,7 +121,12 @@ export function openStore(file: string) {
     transaction(() => {
       db.exec(SCHEMA)
       for (const t of DEFAULT_TEMPLATES) insertRow('email_templates', { id: randomUUID(), ...t })
-      db.exec('PRAGMA user_version = 1')
+      db.exec('PRAGMA user_version = 2')
+    })
+  } else if (user_version === 1) {
+    transaction(() => {
+      db.exec("ALTER TABLE records ADD COLUMN experience TEXT NOT NULL DEFAULT ''")
+      db.exec('PRAGMA user_version = 2')
     })
   }
 

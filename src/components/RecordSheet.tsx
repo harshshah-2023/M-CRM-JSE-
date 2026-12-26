@@ -7,7 +7,7 @@ import { DateInput, Emails, Field, Link, LinkedText } from '@/components/fields'
 import { BasicFields, ContactFields, SectionTitle, TextArea } from '@/components/RecordForm'
 import { STATUS } from '@/components/status'
 import { api, errorText } from '@/lib/api'
-import { followUpState, formatDate } from '@/lib/format'
+import { followUpState, formatDate, statusPatch } from '@/lib/format'
 import { toForm } from '@/lib/form'
 import type { CrmRecord, RecordFields, RecordInput, RecordSummary } from '../../shared/types.ts'
 
@@ -145,7 +145,7 @@ function StatusChecks({ record, onPatch }: { record: RecordFields; onPatch: (pat
     <>
       {STATUS.map((s) => (
         <label key={s.field} className="flex cursor-pointer items-center gap-1.5">
-          <input type="checkbox" className={s.accent} checked={record[s.field]} onChange={(e) => onPatch({ [s.field]: e.target.checked })} />
+          <input type="checkbox" className={s.accent} checked={record[s.field]} onChange={(e) => onPatch(statusPatch(record, s.field, e.target.checked))} />
           {s.label}
         </label>
       ))}
@@ -164,6 +164,7 @@ function StatusChecks({ record, onPatch }: { record: RecordFields; onPatch: (pat
 function Details({ record: r, onPatch }: { record: CrmRecord; onPatch: (patch: RecordInput) => void }) {
   const facts: [string, ReactNode][] = [
     ['Source', r.source],
+    ['Experience required', r.experience],
     ['Expected CTC', r.expected_ctc],
     ['Job description link', r.jd_url && <Link url={r.jd_url} />],
     ['LinkedIn job', r.linkedin_url && <Link url={r.linkedin_url} />],

@@ -15,6 +15,11 @@ Everything is in one SQLite file, `data/minicrm.db`. Copy it, or use Settings > 
 Restoring a backup replaces everything, and first saves the current database to `data/backups`.
 CSV import only adds rows. A row whose Record ID already exists is skipped, never overwritten.
 
+## Follow-ups
+
+Ticking Applied turns the row gray and sets the follow-up date to 2 days (48 hours) later, unless a later date is already set.
+When that date arrives the row is highlighted. Clear Follow-up, or pick a new date, once you have followed up.
+
 ## Shortcuts on Add entry
 
 - Ctrl+S: save and open the table
@@ -30,7 +35,7 @@ CSV import only adds rows. A row whose Record ID already exists is skipped, neve
 | --- | --- |
 | `server/` | Express API and SQLite storage |
 | `shared/types.ts` | Fields shared by the server and the app |
-| `src/pages/` | The three pages |
+| `src/pages/` | The four pages |
 | `src/lib/extract.ts` | Rules that fill fields from pasted text |
 
 Settings can be overridden with the `PORT` and `MINICRM_DB` environment variables.

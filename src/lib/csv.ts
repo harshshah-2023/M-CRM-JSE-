@@ -4,7 +4,7 @@ import {
 } from '../../shared/types.ts'
 
 const TEXT_COLUMNS: [TextField, string][] = [
-  ['company_name', 'Company Name'], ['job_role', 'Job Role'], ['location', 'Location'],
+  ['company_name', 'Company Name'], ['job_role', 'Job Role'], ['experience', 'Experience Required'], ['location', 'Location'],
   ['jd_url', 'JD Link'], ['linkedin_url', 'LinkedIn Job URL'], ['company_website', 'Company Website'],
   ['expected_ctc', 'Expected CTC'], ['source', 'Source'], ['follow_up_date', 'Follow-up Date'],
   ['notes', 'Notes'], ['other_links', 'Other Links'], ['job_description', 'Job Description'],
@@ -19,7 +19,7 @@ const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '')
 /** Other header spellings accepted on import, normalised to letters and digits. */
 const ALIASES: Record<string, string> = {
   company: 'company_name', role: 'job_role', designation: 'job_role', jobdesignation: 'job_role', jobtitle: 'job_role',
-  position: 'job_role', joblocation: 'location', joblink: 'jd_url', jdurl: 'jd_url', jobdescriptionurl: 'jd_url',
+  position: 'job_role', experience: 'experience', exp: 'experience', yearsofexperience: 'experience', joblocation: 'location', joblink: 'jd_url', jdurl: 'jd_url', jobdescriptionurl: 'jd_url',
   joburl: 'jd_url', website: 'company_website', linkedinurl: 'linkedin_url', ctc: 'expected_ctc', followup: 'follow_up_required',
   followupdate: 'follow_up_date', note: 'notes', date: 'created_at', entrydate: 'created_at', recordid: 'id',
   recruiter: 'c:name', recruitername: 'c:name', recruiternames: 'c:name', hrname: 'c:name', contactname: 'c:name',

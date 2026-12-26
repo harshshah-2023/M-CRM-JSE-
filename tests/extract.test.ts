@@ -134,3 +134,22 @@ test('plain prose does not produce wild guesses', () => {
 for (const sample of [...SAMPLES, ...MORE]) {
   test(`sample: ${sample.name}`, () => assert.deepEqual(misses(sample, extract(sample.text)), []))
 }
+
+test('experience required', () => {
+  const cases: [string, string, boolean][] = [
+    ['Experience Required: 3-5 yrs', '3-5 years', false],
+    ['💼 Exp : 2 to 4 Years', '2-4 years', false],
+    ['Role: Dev | Experience: Fresher', 'Fresher', false],
+    ['Python Developer\nInfosys\n3.6\n41,234 Reviews\n3 - 6 years\nMumbai', '3-6 years', false],
+    ['Experience\n5+ years', '5+ years', false],
+    ['About the job\nYou have at least 4 years of Python.', '4 years', true],
+    ['We have 25 years of experience. Needs 2+ years experience in Go.', '2+ years', true],
+    ['Total Exp:\nCurrent CTC:', '', false],
+    ['Posted 2 years ago. 2 years bond. Call 9876543210', '', false],
+    ['Experience with Python is a plus', '', false],
+  ]
+  for (const [text, want, guessed] of cases) {
+    const r = extract(text)
+    assert.deepEqual([r.experience, r.guessed.includes('experience')], [want, guessed], text)
+  }
+})

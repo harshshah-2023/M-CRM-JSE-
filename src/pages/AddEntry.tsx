@@ -148,6 +148,7 @@ export function AddEntry({ onSaved }: { onSaved: (record: CrmRecord, stay: boole
             <TextInput {...p} name="company_name" label="Company name" required inputRef={companyRef} invalid={companyMissing} />
             {missing}
             <TextInput {...p} name="job_role" label="Job role" />
+            <TextInput {...p} name="experience" label="Experience required" placeholder="3-5 years" />
             <TextInput {...p} name="jd_url" label="Job link" />
             <TextArea {...p} name="notes" label="Notes" className="min-h-32" />
             {(form.raw_text || form.other_links || form.contacts.some((c) => c.name || c.email)) && (

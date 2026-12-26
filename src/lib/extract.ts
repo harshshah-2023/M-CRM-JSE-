@@ -7,6 +7,7 @@ import { emptyContact, isBlankContact, type Contact } from '../../shared/types.t
 export interface Extracted {
   company_name: string
   job_role: string
+  experience: string
   location: string
   expected_ctc: string
   source: string
@@ -17,7 +18,7 @@ export interface Extracted {
   other_links: string[]
   contacts: Contact[]
   /** Fields worked out from weak hints, which the user should double-check. */
-  guessed: ('company_name' | 'job_role' | 'location')[]
+  guessed: ('company_name' | 'job_role' | 'location' | 'experience')[]
 }
 
 const LABELS: [RegExp, string][] = [
@@ -25,6 +26,7 @@ const LABELS: [RegExp, string][] = [
   [/^(role|job role|role name|position|position name|job title|title|opening|job opening|hiring for|opening for|requirement)$/, 'job_role'],
   [/^(designation|job designation)$/, 'designation'],
   [/^(loc|location|locations|job location|work location|city)$/, 'location'],
+  [/^(((required|work|relevant|min|minimum) )?(experience|exp)( (required|needed|range|level))?|years of experience)$/, 'experience'],
   [/^(expected ctc|ectc)$/, 'expected_ctc'],
   [/^(contact|contact person)$/, 'contact:Recruiter'],
   [/^(recruiter|recruiter name|contact name|posted by|name)$/, 'contact:Recruiter'],
@@ -51,6 +53,32 @@ const PHONE = /(?<![\w/=+.-])(?:\+\d{1,3}[\s-]?)?(?:\d{10}|\d{5}[\s-]\d{5}|\d{3}
 const JOB_PATH = /\/(jobs?|careers?|job-listings[^/]*|openings?|positions?|vacanc(?:y|ies)|apply)(?:[/?#-]|$)/i
 const JOB_HOST = /(^|\.)(naukri\.com|indeed\.\w+|instahyre\.com|foundit\.in|wellfound\.com|lever\.co|greenhouse\.io|myworkdayjobs\.com|cutshort\.io|hirist\.\w+)$/i
 const PERSON = /^[A-Z][\p{L}.'-]*(?:\s+[A-Z][\p{L}.'-]*){0,3}$/u
+
+const YEARS = /(?<![\w.,₹$-])(\d{1,2}(?:\.\d)?)\s*(\+?)\s*(?:(?:-|–|—|to)\s*(\d{1,2}(?:\.\d)?)\s*\+?)?\s*(?:years?|yrs?)\b/gi
+const tidyYears = ([, from, plus, to]: RegExpMatchArray) => `${from}${to ? `-${to}` : plus} ${from === '1' && !to && !plus ? 'year' : 'years'}`
+
+/** The value of an "Experience:" label, or nothing if it is not an amount of experience. */
+function labelledExperience(value: string): string {
+  const years = [...value.matchAll(YEARS)][0]
+  if (years) return tidyYears(years)
+  return value.length <= 40 && /\d|\bfresher|\bentry[- ]level/i.test(value) ? value : ''
+}
+
+/** Years of experience in unlabelled text. A line holding nothing else is certain; the rest is a guess. */
+function findExperience(text: string): { value: string; sure: boolean } | undefined {
+  let best: { value: string; rank: number } | undefined
+  for (const m of text.matchAll(YEARS)) {
+    const before = text.slice(Math.max(0, m.index - 40), m.index).split('\n').pop()!
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 40).split('\n')[0]
+    // "Posted 2 years ago", "2 years bond" and a company's "25 years of experience" are not requirements.
+    if (Number(m[1]) > 15 || /^\s*(ago|old|bond|contract|warranty|degree)\b/i.test(after)) continue
+    const alone = /^[^\p{L}\d]*$/u.test(before) && /^\s*(of )?(experience|exp)?( required)?[^\p{L}\d]*$/iu.test(after)
+    const near = /\b(experience|exp|minimum|min|at ?least)\b/i.test(before) || /\b(experience|exp)\b/i.test(after)
+    const rank = alone ? 3 : near ? 2 : m[2] || m[3] ? 1 : 0
+    if (rank > (best?.rank ?? 0)) best = { value: tidyYears(m), rank }
+  }
+  return best && { value: best.value, sure: best.rank === 3 }
+}
 
 export const findEmails = (text: string) => unique(text.match(EMAIL) ?? [])
 export const findUrls = (text: string) =>
@@ -201,7 +229,7 @@ function companyFromEmail(email: string): string {
 
 export function extract(text: string): Extracted {
   const out: Extracted = {
-    company_name: '', job_role: '', location: '', expected_ctc: '', source: '', jd_url: '',
+    company_name: '', job_role: '', experience: '', location: '', expected_ctc: '', source: '', jd_url: '',
     company_website: '', linkedin_url: '', job_description: '', other_links: [], contacts: [], guessed: [],
   }
   const lines = text.replace(/\r\n?/g, '\n').split('\n').flatMap((line) => {
@@ -257,6 +285,7 @@ export function extract(text: string): Extracted {
       // Label on its own line: the value is the next non-empty line.
       const next = lines.findIndex((l, n) => n > i && l)
       if (next === -1 || split(lines[next])) continue
+      if (key === 'experience' && !labelledExperience(lines[next])) continue
       value = lines[(i = next)]
     }
     if (/^\[.*\]$/.test(value)) continue
@@ -268,6 +297,8 @@ export function extract(text: string): Extracted {
       if (email) current.email = email
       const phone = value.match(PHONE)?.[0]
       if (phone) current.phone = phone
+    } else if (key === 'experience') {
+      out.experience ||= labelledExperience(value)
     } else if (key === 'designation') {
       if (current && !current.designation) current.designation = value
       else setOnce('job_role', value)
@@ -344,6 +375,9 @@ export function extract(text: string): Extracted {
   }
   guess('company_name', findEmails(text).map(companyFromEmail).find(Boolean))
   const places = unique((outside.match(CITY) ?? text.match(CITY) ?? []).map((c) => c.replace(/\b\w/g, (l) => l.toUpperCase())))
+  const experience = findExperience(outside) ?? findExperience(text)
+  if (experience?.sure) out.experience ||= experience.value
+  else guess('experience', experience?.value)
   guess('location', places.length ? places.slice(0, 3).join(', ') : /\b(?:remote|work from home|wfh)\b/i.test(text) ? 'Remote' : '')
 
   // Pass 3: emails, phones and links found anywhere.

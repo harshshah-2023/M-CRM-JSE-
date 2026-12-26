@@ -5,7 +5,7 @@ import { emptyContact, type CrmRecord } from '../shared/types.ts'
 
 const record: CrmRecord = {
   id: 'abc', created_at: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z',
-  company_name: 'Ünï, "Quoted" Ltd', job_role: 'Dev', location: '', jd_url: '', company_website: '', linkedin_url: '',
+  company_name: 'Ünï, "Quoted" Ltd', job_role: 'Dev', experience: '3-5 years', location: '', jd_url: '', company_website: '', linkedin_url: '',
   expected_ctc: '', source: 'Naukri', job_description: '=SUM(A1)', other_links: '', raw_text: 'line 1\nline 2, "x"',
   notes: "- first\n- second", follow_up_date: '2026-12-30',
   applied: true, got_call: false, interview: false, rejected: false, follow_up_required: true,

@@ -9,7 +9,7 @@ import { Field } from '@/components/fields'
 import { api, errorText } from '@/lib/api'
 import { csvToRecords, recordsToCsv } from '@/lib/csv'
 import { download, today } from '@/lib/format'
-import { getTheme, setTheme, type Theme } from '@/lib/theme'
+import { setTheme, useTheme } from '@/lib/theme'
 import type { Preferences, RecordSummary, Template } from '../../shared/types.ts'
 
 export function Settings({ records, onReload }: { records: RecordSummary[]; onReload: () => Promise<void> }) {
@@ -209,7 +209,7 @@ function SearchPreferences() {
 }
 
 function Data({ onReload, onRestored }: { onReload: () => Promise<void>; onRestored: () => void }) {
-  const [theme, setThemeState] = useState<Theme>(getTheme)
+  const { theme } = useTheme()
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<string[]>([])
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null)
@@ -287,7 +287,7 @@ function Data({ onReload, onRestored }: { onReload: () => Promise<void>; onResto
           <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Theme</legend>
           {(['light', 'dark', 'system'] as const).map((t) => (
             <label key={t} className="flex cursor-pointer items-center gap-1.5 capitalize">
-              <input type="radio" name="theme" className="accent-primary" checked={theme === t} onChange={() => { setTheme(t); setThemeState(t) }} /> {t}
+              <input type="radio" name="theme" className="accent-primary" checked={theme === t} onChange={() => setTheme(t)} /> {t}
             </label>
           ))}
         </fieldset>
